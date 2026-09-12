@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-slate-900 text-slate-200">
     <header class="border-b border-slate-700 px-6 py-4">
       <h1 class="text-2xl font-bold text-cyan-400">SQL 查询可视化与执行计划分析器</h1>
-      <p class="text-sm text-slate-500 mt-1">SQL语法解析 · 执行计划树 · ER图 · 复杂度评分 · 优化建议</p>
+      <p class="text-sm text-slate-500 mt-1">SQL语法解析 · 业务视角解读 · 执行计划树 · ER图 · 复杂度评分 · 优化建议</p>
     </header>
     <div class="flex flex-col lg:flex-row gap-4 p-4">
       <div class="lg:w-2/5 space-y-4">
@@ -39,6 +39,59 @@
         </div>
       </div>
       <div class="lg:w-3/5 space-y-4">
+        <div v-if="store.businessView" class="bg-slate-800 rounded-lg p-4 border border-emerald-700/60">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-emerald-400">📖 业务视角解读</h3>
+            <span class="text-xs text-slate-500">给非技术同学的大白话版</span>
+          </div>
+          <div class="bg-emerald-900/20 border border-emerald-800/60 rounded p-3 text-sm text-emerald-200 mb-4">
+            💡 {{ store.businessView.summary }}
+          </div>
+          <div class="space-y-4 text-xs">
+            <div>
+              <div class="text-slate-500 mb-1.5">📦 涉及的数据表</div>
+              <div class="space-y-1.5">
+                <div v-for="t in store.businessView.tables" :key="t.name" class="flex flex-wrap items-baseline gap-x-2 bg-slate-900 rounded px-2 py-1.5">
+                  <span class="text-emerald-300 font-bold">{{ t.label }}</span>
+                  <span class="font-mono text-slate-600">{{ t.name }}</span>
+                  <span class="text-slate-400">{{ t.desc }}</span>
+                  <span v-if="t.rowCount" class="text-slate-600 ml-auto">约 {{ t.rowCount.toLocaleString() }} 行</span>
+                </div>
+              </div>
+            </div>
+            <div v-if="store.businessView.fields.length">
+              <div class="text-slate-500 mb-1.5">📋 查出来的信息</div>
+              <div class="space-y-1">
+                <div v-for="(f, i) in store.businessView.fields" :key="i" class="flex flex-wrap items-baseline gap-x-2">
+                  <span class="text-slate-200">{{ f.text }}</span>
+                  <span class="font-mono text-slate-600">{{ f.raw }}</span>
+                </div>
+              </div>
+            </div>
+            <div v-if="store.businessView.filters.length">
+              <div class="text-slate-500 mb-1.5">🔍 筛选条件（只看符合这些要求的数据）</div>
+              <div class="space-y-1">
+                <div v-for="(f, i) in store.businessView.filters" :key="i" class="flex flex-wrap items-baseline gap-x-2">
+                  <span class="text-emerald-300">✓</span>
+                  <span class="text-slate-200">{{ f.text }}</span>
+                  <span class="font-mono text-slate-600">{{ f.raw }}</span>
+                </div>
+              </div>
+            </div>
+            <div v-if="store.businessView.joins.length">
+              <div class="text-slate-500 mb-1.5">🔗 表之间怎么关联</div>
+              <div class="space-y-1">
+                <div v-for="(j, i) in store.businessView.joins" :key="i" class="text-slate-200">{{ j.text }}</div>
+              </div>
+            </div>
+            <div v-if="store.businessView.extras.length">
+              <div class="text-slate-500 mb-1.5">⚙️ 其他说明</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span v-for="(e, i) in store.businessView.extras" :key="i" class="bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-slate-300">{{ e }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div v-if="store.parsed" class="bg-slate-800 rounded-lg p-4 border border-slate-700">
           <h3 class="text-sm font-bold text-slate-400 mb-3">查询解析结果</h3>
           <div class="grid grid-cols-4 gap-3 text-sm mb-4">
